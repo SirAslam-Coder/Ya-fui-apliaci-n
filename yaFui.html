@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ya fuí · Mendoza en Escapadas</title>
+<style>
+/* =========================================================
+   ESTILOS (diseño responsive: primero celular, luego escritorio)
+   ========================================================= */
+:root{
+  --fondo:#f6f3ee; --tarjeta:#ffffff; --texto:#1f2933; --suave:#5b6673;
+  --primario:#14524a; --primario-osc:#0e3b35; --acento:#a8432a;
+  --borde:#ddd6cb; --error:#b3261e; --ok:#1c6b3c;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.5}
+a{color:var(--primario)}
+h1,h2,h3{line-height:1.2;margin:0 0 .6rem}
+.contenedor{max-width:1100px;margin:0 auto;padding:0 16px}
+.saltar{position:absolute;left:-999px}
+.saltar:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:20}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+
+header{background:var(--primario);color:#fff}
+header .contenedor{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;padding-bottom:12px}
+.marca{color:#fff;text-decoration:none;font-weight:800;font-size:1.4rem}
+.marca small{display:block;font-size:.75rem;font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+nav a,nav button{color:#fff;text-decoration:none;background:none;border:0;font:inherit;padding:6px 10px;border-radius:6px;cursor:pointer}
+nav a:hover,nav button:hover,nav a[aria-current="page"]{background:var(--primario-osc)}
+
+main.contenedor{padding-top:24px;padding-bottom:48px;min-height:70vh}
+footer{border-top:1px solid var(--borde);padding:16px 0 32px;color:var(--suave);font-size:.85rem}
+
+.hero{background:linear-gradient(135deg,var(--primario),#2b7a6c);color:#fff;border-radius:16px;padding:32px 20px;margin-bottom:28px}
+.hero h1{font-size:clamp(1.6rem,5vw,2.4rem)}
+.buscador{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.buscador input{flex:1 1 220px}
+
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #8b9199;border-radius:8px;background:#fff;color:var(--texto)}
+input[type=checkbox]{width:auto}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.btn{display:inline-block;font:inherit;font-weight:600;background:var(--primario);color:#fff;border:2px solid var(--primario);border-radius:8px;padding:8px 16px;cursor:pointer;text-decoration:none}
+.btn.sec{background:#fff;color:var(--primario)}
+.btn.acento{background:var(--acento);border-color:var(--acento);color:#fff}
+.btn.peligro{background:#fff;color:var(--error);border-color:var(--error)}
+
+.grilla{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.categoria{display:block;text-decoration:none;color:var(--texto);font-weight:700;font-size:1.05rem}
+.categoria:hover{border-color:var(--primario)}
+.categoria span{display:block;font-weight:400;color:var(--suave);font-size:.85rem}
+.etiqueta{display:inline-block;background:#e5efec;color:var(--primario-osc);border-radius:99px;padding:2px 10px;font-size:.78rem;margin:0 4px 4px 0}
+.etiqueta.demo{background:#fbe9d8;color:#7a3210}
+.precio{white-space:nowrap;font-size:1.2rem;font-weight:800;color:var(--acento)}
+.ni{color:var(--suave);font-style:italic;font-weight:400}
+
+.explorar{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:800px){.explorar{grid-template-columns:280px 1fr;align-items:start}}
+.filtros summary{font-weight:700;cursor:pointer}
+.campo{margin-bottom:12px;min-width:0}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.barra select{width:auto}
+
+fieldset{border:1px solid var(--borde);border-radius:12px;background:#fff;margin:0 0 18px;padding:16px;min-width:0}
+legend{font-weight:800;padding:0 6px}
+.dos{display:grid;gap:0 14px;grid-template-columns:1fr}
+@media(min-width:640px){.dos{grid-template-columns:1fr 1fr}}
+.opciones{display:flex;flex-wrap:wrap;gap:6px 16px}
+.err{color:var(--error);font-size:.85rem;display:block}
+[aria-invalid="true"]{border-color:var(--error);border-width:2px}
+.ayuda{color:var(--suave);font-size:.83rem}
+
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0}
+.datos div{min-width:0}
+.datos dt{font-size:.8rem;color:var(--suave)}
+.datos dd{margin:0;font-weight:600}
+.bloque{margin-bottom:14px}
+.aviso{background:#fff6dc;border:1px solid #e6cd85;border-radius:8px;padding:10px 14px;font-size:.9rem;margin-bottom:14px}
+.vacio{text-align:center;padding:36px 16px;background:#fff;border:2px dashed var(--borde);border-radius:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--ok);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:10}
+#toast.mal{background:var(--error)}
+</style>
+</head>
+<body>
+<a class="saltar" href="#app" onclick="event.preventDefault();document.getElementById('app').focus()">Saltar al contenido</a>
+<header>
+  <div class="contenedor">
+    <a class="marca" href="#/inicio">Ya fuí<small>Mendoza en Escapadas</small></a>
+    <nav id="menu" aria-label="Principal"></nav>
+  </div>
+</header>
+<main id="app" class="contenedor" tabindex="-1"></main>
+<footer>
+  <div class="contenedor">
+    Los costos son referenciales a la fecha de cada viaje y pueden variar. Prototipo académico:
+    los datos se guardan solo en este navegador (localStorage), no se comparten entre dispositivos.
+  </div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Esta aplicación necesita JavaScript.</noscript>
+
+<script>
+"use strict";
+/* =========================================================
+   1. CONFIGURACIÓN Y CATÁLOGOS
+   ========================================================= */
+// true  = el inicio de sesión es obligatorio (secciones E y F del documento).
+// false = un visitante puede explorar y solo se pide sesión para publicar (tabla G.2).
+const REQUIERE_LOGIN = true;
+
+const CATEGORIAS = [
+  {id:"naturaleza", nombre:"Naturaleza / montaña", icono:"⛰️"},
+  {id:"rios",       nombre:"Ríos / embalses",      icono:"🌊"},
+  {id:"camping",    nombre:"Camping",              icono:"⛺"},
+  {id:"pueblos",    nombre:"Pueblos o lugares turísticos", icono:"🏘️"},
+  {id:"aventura",   nombre:"Aventura / actividades", icono:"🧗"},
+  {id:"gastronomia",nombre:"Gastronomía",          icono:"🍽️"}
+];
+const TRANSPORTES = ["Auto","Moto","Transporte público","Bicicleta","Caminata","Otro"];
+const GASTOS = [
+  {id:"combustible", nombre:"Combustible"},
+  {id:"comida",      nombre:"Comida"},
+  {id:"alojamiento", nombre:"Alojamiento"},
+  {id:"otros",       nombre:"Otros gastos"}
+];
+const DEPARTAMENTOS = ["Capital","General Alvear","Godoy Cruz","Guaymallén","Junín","La Paz","Las Heras",
+  "Lavalle","Luján de Cuyo","Maipú","Malargüe","Rivadavia","San Carlos","San Martín","San Rafael",
+  "Santa Rosa","Tunuyán","Tupungato"];
+
+/* =========================================================
+   2. UTILIDADES
+   ========================================================= */
+const $ = (sel, raiz=document) => raiz.querySelector(sel);
+const $$ = (sel, raiz=document) => [...raiz.querySelectorAll(sel)];
+const app = $("#app");
+
+// Escapa el texto escrito por usuarios para evitar inyección de HTML (XSS).
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Comparar textos sin distinguir mayúsculas ni acentos.
+const normalizar = t => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const hayDato = v => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0);
+
+// Regla central del documento: un dato ausente se muestra como "No informado", nunca como 0.
+const NI = '<span class="ni">No informado</span>';
+const mostrar = (v, formato = x => esc(x)) => hayDato(v) ? formato(v) : NI;
+const pesos = n => "$ " + Number(n).toLocaleString("es-AR");
+const fecha = iso => iso.split("-").reverse().join("/");
+const dias = n => n + (n === 1 ? " día" : " días");
+const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const nuevoId = prefijo => prefijo + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function avisar(mensaje, esError=false){
+  const t = $("#toast");
+  t.textContent = mensaje;
+  t.className = esError ? "mal" : "";
+  t.style.display = "block";
+  clearTimeout(avisar.reloj);
+  avisar.reloj = setTimeout(() => t.style.display = "none", 3500);
+}
+
+/* =========================================================
+   3. CONTRASEÑAS: hash SHA-256 con "sal" (nunca texto plano)
+   Se implementa en JS para que funcione también al abrir el archivo
+   sin servidor. En una app real el hash se hace en el backend.
+   ========================================================= */
+function sha256(texto){
+  const rot = (x,n) => (x>>>n) | (x<<(32-n));
+  const primos = []; for(let n=2; primos.length<64; n++) if(primos.every(p => n%p)) primos.push(n);
+  const frac = x => ((x - Math.floor(x)) * 2**32) >>> 0;
+  const H = primos.slice(0,8).map(p => frac(Math.sqrt(p)));
+  const K = primos.map(p => frac(Math.cbrt(p)));
+  const bytes = [...new TextEncoder().encode(texto)], bits = bytes.length*8;
+  bytes.push(0x80); while(bytes.length%64 !== 56) bytes.push(0);
+  for(let i=7;i>=0;i--) bytes.push(Math.floor(bits / 2**(8*i)) & 255);
+  for(let b=0;b<bytes.length;b+=64){
+    const w = [];
+    for(let i=0;i<64;i++){
+      if(i<16) w[i] = ((bytes[b+4*i]<<24)|(bytes[b+4*i+1]<<16)|(bytes[b+4*i+2]<<8)|bytes[b+4*i+3])>>>0;
+      else{
+        const s0 = rot(w[i-15],7)^rot(w[i-15],18)^(w[i-15]>>>3);
+        const s1 = rot(w[i-2],17)^rot(w[i-2],19)^(w[i-2]>>>10);
+        w[i] = (w[i-16]+s0+w[i-7]+s1)>>>0;
+      }
+    }
+    let [a,bb,c,d,e,f,g,h] = H;
+    for(let i=0;i<64;i++){
+      const t1 = (h + (rot(e,6)^rot(e,11)^rot(e,25)) + ((e&f)^(~e&g)) + K[i] + w[i])>>>0;
+      const t2 = ((rot(a,2)^rot(a,13)^rot(a,22)) + ((a&bb)^(a&c)^(bb&c)))>>>0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=bb; bb=a; a=(t1+t2)>>>0;
+    }
+    [a,bb,c,d,e,f,g,h].forEach((v,i) => H[i] = (H[i]+v)>>>0);
+  }
+  return H.map(v => v.toString(16).padStart(8,"0")).join("");
+}
+function hashClave(clave, sal){
+  let h = sal + clave;
+  for(let i=0;i<500;i++) h = sha256(h + sal);   // se repite para dificultar fuerza bruta
+  return sal + ":" + h;
+}
+
+/* =========================================================
+   4. DATOS: modelo (sección G.3) y persistencia en localStorage
+   Modelo simplificado para MVP: gastos, actividades, elementos y
+   categorías van dentro de cada experiencia.
+   ========================================================= */
+const CLAVE = "yafui_datos_v1";
+const CLAVE_SESION = "yafui_sesion_v1";
+let memoria = {};   // respaldo si el navegador bloquea localStorage
+function leer(k){ try{ return JSON.parse(localStorage.getItem(k)) ?? memoria[k] ?? null; }catch{ return memoria[k] ?? null; } }
+function escribir(k,v){
+  memoria[k] = v;
+  try{ localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch{ avisar("El navegador no permite guardar: los datos se perderán al cerrar.", true); return false; }
+}
+
+// Datos de demostración (ficticios). Hay campos vacíos a propósito.
+function datosDemo(){
+  const usuarios = [
+    {id:"u-demo", nombre_publico:"Viajero Demo", email:"demo@yafui.com", password_hash:hashClave("demo1234","s1"), fecha_alta:"2026-11-01"},
+    {id:"u-cata", nombre_publico:"Cata M.", email:"cata@yafui.com", password_hash:hashClave("cata1234","s2"), fecha_alta:"2026-11-02"}
+  ];
+  const destinos = [
+    {id:"d-potrerillos", nombre:"Potrerillos", departamento:"Luján de Cuyo", descripcion:null, ubicacion_textual:null},
+    {id:"d-valle", nombre:"Valle Grande", departamento:"San Rafael", descripcion:null, ubicacion_textual:null},
+    {id:"d-uspallata", nombre:"Uspallata", departamento:"Las Heras", descripcion:null, ubicacion_textual:null},
+    {id:"d-manzano", nombre:"Manzano Histórico", departamento:"Tunuyán", descripcion:null, ubicacion_textual:null}
+  ];
+  const base = {demo:true, estado_clima:null, elementos_necesarios:[], elementos_llevados:[], actividades:[], recomendaciones:null};
+  const sinGastos = {combustible:null, comida:null, alojamiento:null, otros:null};
+  const experiencias = [
+    {...base, id:"e-1", usuario_id:"u-demo", destino_id:"d-potrerillos", titulo:"Día de dique y mates",
+     descripcion:"Escapada de un día con amigos para caminar cerca del embalse.", fecha_viaje:"2026-10-17",
+     duracion_dias:1, cantidad_personas:4, transporte:"Auto", categorias:["naturaleza","rios"],
+     gastos:{combustible:18000, comida:22000, alojamiento:null, otros:null}, presupuesto_total:40000, presupuesto_modo:"calculado",
+     estado_clima:"Soleado, con viento por la tarde.", actividades:["Caminata","Fotografía"],
+     elementos_necesarios:["Protector solar","Abrigo"], elementos_llevados:["Equipo de mate","Reposeras"],
+     recomendaciones:"Salir temprano y llevar agua suficiente.", fecha_publicacion:"2026-11-05"},
+    {...base, id:"e-2", usuario_id:"u-cata", destino_id:"d-valle", titulo:"Fin de semana en el cañón",
+     descripcion:"Dos noches de camping y actividades junto al río.", fecha_viaje:"2026-02-14",
+     duracion_dias:3, cantidad_personas:2, transporte:"Auto", categorias:["rios","camping","aventura"],
+     gastos:{combustible:70000, comida:60000, alojamiento:45000, otros:30000}, presupuesto_total:205000, presupuesto_modo:"calculado",
+     actividades:["Rafting","Camping"], elementos_necesarios:["Carpa","Linterna"],
+     recomendaciones:"Reservar las actividades con anticipación.", fecha_publicacion:"2026-11-10"},
+    {...base, id:"e-3", usuario_id:"u-cata", destino_id:"d-uspallata", titulo:"Montaña en transporte público",
+     descripcion:"Viaje corto para conocer el pueblo y sus alrededores.", fecha_viaje:"2026-09-05",
+     duracion_dias:2, cantidad_personas:null, transporte:"Transporte público", categorias:["naturaleza","pueblos"],
+     gastos:{...sinGastos}, presupuesto_total:null, presupuesto_modo:null,
+     actividades:["Caminata"], recomendaciones:"Consultar los horarios de regreso antes de salir.", fecha_publicacion:"2026-11-15"},
+    {...base, id:"e-4", usuario_id:"u-demo", destino_id:"d-manzano", titulo:"Picnic en el Manzano",
+     descripcion:"Salida tranquila para pasar el día al aire libre.", fecha_viaje:"2026-11-21",
+     duracion_dias:1, cantidad_personas:5, transporte:null, categorias:["naturaleza"],
+     gastos:{...sinGastos}, presupuesto_total:35000, presupuesto_modo:"ingresado",
+     actividades:["Picnic"], elementos_llevados:["Heladera portátil"], fecha_publicacion:"2026-11-23"}
+  ];
+  return {usuarios, destinos, experiencias};
+}
+
+// Los datos de ejemplo se cargan una sola vez, si todavía no hay nada guardado.
+let db = leer(CLAVE);
+if(!db){ db = datosDemo(); escribir(CLAVE, db); }
+const guardar = () => escribir(CLAVE, db);
+
+const usuarioActual = () => db.usuarios.find(u => u.id === leer(CLAVE_SESION)) || null;
+const destinoDe = e => db.destinos.find(d => d.id === e.destino_id);
+const autorDe = e => db.usuarios.find(u => u.id === e.usuario_id)?.nombre_publico;
+const nombreCategoria = id => CATEGORIAS.find(c => c.id === id)?.nombre ?? id;
+// Control de permisos: solo el autor puede editar o eliminar.
+const esPropia = e => !!e && usuarioActual()?.id === e.usuario_id;
+
+function eliminarExperiencia(id){
+  const e = db.experiencias.find(x => x.id === id);
+  if(!esPropia(e)) return avisar("No tenés permiso para eliminar esta experiencia.", true);
+  if(!confirm("¿Eliminar esta experiencia? Esta acción no se puede deshacer.")) return;
+  db.experiencias = db.experiencias.filter(x => x.id !== id);
+  if(guardar()) avisar("Experiencia eliminada.");
+  render();
+}
+
+/* =========================================================
+   5. NAVEGACIÓN (rutas con #) Y COMPONENTES
+   ========================================================= */
+let destinoPendiente = null;   // página a la que volver después de iniciar sesión
+
+function render(){
+  const [ruta="inicio", id] = location.hash.replace(/^#\/?/,"").split("/");
+  const usuario = usuarioActual();
+  const privadas = ["publicar","editar","mis"];
+
+  const enlaces = [["inicio","Inicio"],["explorar","Explorar"],["publicar","Publicar"],["mis","Mis experiencias"]];
+  $("#menu").innerHTML = (REQUIERE_LOGIN && !usuario) ? "" :
+    enlaces.map(([r,t]) => `<a href="#/${r}" ${r===ruta?'aria-current="page"':""}>${t}</a>`).join("") +
+    (usuario ? `<button id="salir">Salir (${esc(usuario.nombre_publico)})</button>` : `<a href="#/acceso">Ingresar</a>`);
+  $("#salir")?.addEventListener("click", () => {
+    escribir(CLAVE_SESION, null); destinoPendiente = null;
+    location.hash = "#/acceso"; render(); avisar("Sesión cerrada.");
+  });
+
+  if(!usuario && (REQUIERE_LOGIN || privadas.includes(ruta) || ruta==="acceso")){
+    if(ruta !== "acceso") destinoPendiente = location.hash;
+    return vistaAcceso();
+  }
+  const vistas = {
+    inicio: vistaInicio, explorar: vistaExplorar, detalle: () => vistaDetalle(id),
+    publicar: () => vistaFormulario(), editar: () => vistaFormulario(id || ""), mis: vistaMis
+  };
+  (vistas[ruta] || vistaInicio)();
+  window.scrollTo(0,0);
+}
+
+function vacio(titulo, texto, accion=""){
+  return `<div class="vacio"><h2>${titulo}</h2><p>${texto}</p>${accion}</div>`;
+}
+
+// Tarjeta de resultado: destino, categorías, duración, transporte y presupuesto.
+function tarjeta(e, propia=false){
+  const d = destinoDe(e);
+  return `<article class="tarjeta">
+    ${e.demo ? '<span class="etiqueta demo">Ejemplo de demostración</span>' : ""}
+    <h3>${esc(d.nombre)}</h3>
+    ${e.titulo ? `<p><strong>${esc(e.titulo)}</strong></p>` : ""}
+    <p>${e.categorias.map(c => `<span class="etiqueta">${esc(nombreCategoria(c))}</span>`).join("")}</p>
+    <p>Duración: ${mostrar(e.duracion_dias, dias)}<br>
+       Transporte: ${mostrar(e.transporte)}<br>
+       Fecha del viaje: ${mostrar(e.fecha_viaje, fecha)}</p>
+    <p>Presupuesto total: <span class="precio">${mostrar(e.presupuesto_total, pesos)}</span></p>
+    <a class="btn" href="#/detalle/${e.id}">Ver detalle</a>
+    ${propia ? `<a class="btn sec" href="#/editar/${e.id}">Editar</a>
+      <button class="btn peligro" data-borrar="${e.id}">Eliminar</button>` : ""}
+  </article>`;
+}
+
+/* =========================================================
+   6. VISTA: ACCESO (registro e inicio de sesión)
+   ========================================================= */
+function vistaAcceso(modo="ingresar"){
+  const alta = modo === "registro";
+  app.innerHTML = `<div style="max-width:420px;margin:auto">
+    <h1>${alta ? "Crear cuenta" : "Iniciar sesión"}</h1>
+    <p>Consultá y compartí escapadas reales dentro de Mendoza.</p>
+    ${alta ? "" : '<div class="aviso">Cuenta de demostración: <strong>demo@yafui.com</strong> / <strong>demo1234</strong></div>'}
+    <form id="acceso" class="tarjeta" novalidate>
+      ${alta ? '<div class="campo"><label for="nombre">Nombre público</label><input id="nombre" autocomplete="nickname" maxlength="40"></div>' : ""}
+      <div class="campo"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email"></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="${alta?"new-password":"current-password"}"></div>
+      <p class="err" id="error" role="alert"></p>
+      <button class="btn">${alta ? "Registrarme" : "Ingresar"}</button>
+      <button type="button" class="btn sec" id="cambiar">${alta ? "Ya tengo cuenta" : "Crear cuenta"}</button>
+    </form></div>`;
+
+  $("#cambiar").onclick = () => vistaAcceso(alta ? "ingresar" : "registro");
+  $("#acceso").onsubmit = ev => {
+    ev.preventDefault();
+    const email = $("#email").value.trim().toLowerCase(), clave = $("#clave").value;
+    const fallo = m => $("#error").textContent = m;
+    if(!alta && (!email || !clave)) return fallo("Completá el correo y la contraseña.");
+    let u = db.usuarios.find(x => x.email === email);
+    if(alta){
+      const nombre = $("#nombre").value.trim();
+      if(!nombre) return fallo("Ingresá un nombre público.");
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fallo("Ingresá un correo válido.");
+      if(clave.length < 6) return fallo("La contraseña debe tener al menos 6 caracteres.");
+      if(u) return fallo("Ya existe una cuenta con ese correo.");
+      u = {id:nuevoId("u"), nombre_publico:nombre, email, password_hash:hashClave(clave, nuevoId("s")), fecha_alta:hoy()};
+      db.usuarios.push(u); guardar();
+    } else if(!u || hashClave(clave, u.password_hash.split(":")[0]) !== u.password_hash){
+      return fallo("Credenciales incorrectas.");
+    }
+    escribir(CLAVE_SESION, u.id);
+    const volver = destinoPendiente && !destinoPendiente.includes("acceso") ? destinoPendiente : "#/inicio";
+    destinoPendiente = null;
+    if(location.hash === volver) render(); else location.hash = volver;
+    avisar("¡Hola, " + u.nombre_publico + "!");
+  };
+}
+
+/* =========================================================
+   7. VISTA: INICIO
+   ========================================================= */
+function vistaInicio(){
+  app.innerHTML = `
+  <section class="hero">
+    <h1>¿A dónde te escapás?</h1>
+    <p>Experiencias de personas que ya fueron: costos, transporte, duración y recomendaciones en un solo lugar.</p>
+    <form class="buscador" id="buscar" role="search">
+      <input id="q" aria-label="Destino" placeholder="Buscá un destino, ej: Potrerillos">
+      <button class="btn acento">Buscar</button>
+    </form>
+  </section>
+  <h2>Explorá por tipo de escapada</h2>
+  <div class="grilla">${CATEGORIAS.map(c => {
+    const n = db.experiencias.filter(e => e.categorias.includes(c.id)).length;
+    return `<a class="tarjeta categoria" href="#/explorar" data-cat="${c.id}">${c.icono} ${c.nombre}
+      <span>${n} ${n===1 ? "experiencia" : "experiencias"}</span></a>`;
+  }).join("")}</div>`;
+
+  $("#buscar").onsubmit = ev => {
+    ev.preventDefault();
+    filtros = {...SIN_FILTROS, destino:$("#q").value};
+    location.hash = "#/explorar";
+  };
+  $$("[data-cat]").forEach(a => a.onclick = () => filtros = {...SIN_FILTROS, categoria:a.dataset.cat});
+}
+
+/* =========================================================
+   8. VISTA: EXPLORAR (buscador, filtros combinables y orden)
+   ========================================================= */
+const SIN_FILTROS = {destino:"", presMin:"", presMax:"", durMin:"", durMax:"", transporte:"", categoria:"",
+  desde:"", hasta:"", persMin:"", persMax:"", incompletos:false, orden:"recientes"};
+let filtros = {...SIN_FILTROS};
+
+// Devuelve solo las experiencias que cumplen TODOS los filtros activos.
+function filtrar(){
+  const f = filtros;
+  // Compara un valor con un rango. Si falta el dato, decide la casilla "incluir incompletos".
+  const enRango = (valor, min, max) => {
+    if(min === "" && max === "") return true;
+    if(!hayDato(valor)) return f.incompletos;
+    return (min === "" || valor >= (typeof valor === "number" ? Number(min) : min)) &&
+           (max === "" || valor <= (typeof valor === "number" ? Number(max) : max));
+  };
+  const lista = db.experiencias.filter(e =>
+    normalizar(destinoDe(e).nombre).includes(normalizar(f.destino)) &&
+    enRango(e.presupuesto_total, f.presMin, f.presMax) &&
+    enRango(e.duracion_dias, f.durMin, f.durMax) &&
+    (!f.transporte || (f.transporte === "ni" ? !e.transporte
+        : e.transporte === f.transporte || (!e.transporte && f.incompletos))) &&
+    (!f.categoria || e.categorias.includes(f.categoria)) &&
+    enRango(e.fecha_viaje, f.desde, f.hasta) &&
+    enRango(e.cantidad_personas, f.persMin, f.persMax));
+
+  // Al ordenar, los datos no informados quedan al final (no valen cero).
+  const por = (campo, signo) => (a,b) =>
+    !hayDato(a[campo]) ? (hayDato(b[campo]) ? 1 : 0) : !hayDato(b[campo]) ? -1 :
+    signo * (a[campo] > b[campo] ? 1 : a[campo] < b[campo] ? -1 : 0);
+  const ordenes = {recientes:por("fecha_publicacion",-1), baratas:por("presupuesto_total",1),
+    caras:por("presupuesto_total",-1), cortas:por("duracion_dias",1)};
+  return lista.sort(ordenes[f.orden]);
+}
+
+function vistaExplorar(){
+  const opcion = (v,t,actual) => `<option value="${esc(v)}" ${v===actual?"selected":""}>${esc(t)}</option>`;
+  const numero = (k,t,min) => `<input type="number" data-f="${k}" min="${min}" value="${esc(filtros[k])}" aria-label="${t}" placeholder="${t.split(" ").pop()}">`;
+  const rango = (titulo, a, b, min=0) => `<div class="campo"><label>${titulo}</label><div class="par">
+    ${numero(a, titulo+" mín.", min)}${numero(b, titulo+" máx.", min)}</div></div>`;
+
+  app.innerHTML = `<h1>Explorar experiencias</h1>
+  <div class="explorar">
+    <details class="tarjeta filtros" ${window.innerWidth >= 800 ? "open" : ""}>
+      <summary>Filtros</summary>
+      <form id="panel">
+        <div class="campo"><label for="f-destino">Destino</label>
+          <input id="f-destino" data-f="destino" value="${esc(filtros.destino)}" placeholder="Nombre o parte"></div>
+        ${rango("Presupuesto ($)","presMin","presMax")}
+        ${rango("Duración (días)","durMin","durMax",1)}
+        <div class="campo"><label for="f-transporte">Transporte</label><select id="f-transporte" data-f="transporte">
+          ${opcion("","Todos",filtros.transporte)}${TRANSPORTES.map(t => opcion(t,t,filtros.transporte)).join("")}
+          ${opcion("ni","No informado",filtros.transporte)}</select></div>
+        <div class="campo"><label for="f-categoria">Tipo de viaje</label><select id="f-categoria" data-f="categoria">
+          ${opcion("","Todos",filtros.categoria)}${CATEGORIAS.map(c => opcion(c.id,c.nombre,filtros.categoria)).join("")}</select></div>
+        <div class="campo"><label for="f-desde">Viaje realizado desde</label><input type="date" id="f-desde" data-f="desde" value="${filtros.desde}"></div>
+        <div class="campo"><label for="f-hasta">hasta</label><input type="date" id="f-hasta" data-f="hasta" value="${filtros.hasta}"></div>
+        ${rango("Cantidad de personas","persMin","persMax",1)}
+        <label class="check campo"><input type="checkbox" data-f="incompletos" ${filtros.incompletos?"checked":""}>
+          Incluir experiencias con datos no informados en los filtros usados</label>
+        <button type="button" class="btn sec" id="limpiar">Limpiar filtros</button>
+      </form>
+    </details>
+    <section aria-label="Resultados">
+      <div class="barra"><strong id="total" role="status"></strong>
+        <div><label for="orden">Ordenar por</label><select id="orden">
+          ${[["recientes","Más recientes"],["baratas","Menor presupuesto"],["caras","Mayor presupuesto"],["cortas","Menor duración"]]
+            .map(([v,t]) => opcion(v,t,filtros.orden)).join("")}</select></div>
+      </div>
+      <div id="resultados"></div>
+    </section>
+  </div>`;
+
+  const limpiar = () => { filtros = {...SIN_FILTROS}; vistaExplorar(); };
+  // Solo se redibuja la lista, así no se pierde el foco mientras se escribe.
+  function actualizar(){
+    const f = filtros;
+    const invertido = [["presMin","presMax"],["durMin","durMax"],["persMin","persMax"]]
+      .some(([a,b]) => f[a] !== "" && f[b] !== "" && Number(f[a]) > Number(f[b]))
+      || (f.desde && f.hasta && f.desde > f.hasta);
+    const lista = invertido ? [] : filtrar();
+    $("#total").textContent = lista.length + (lista.length === 1 ? " resultado" : " resultados");
+    const sinCategoria = f.categoria && !db.experiencias.some(e => e.categorias.includes(f.categoria));
+    $("#resultados").innerHTML = lista.length ? `<div class="grilla">${lista.map(e => tarjeta(e)).join("")}</div>` :
+      vacio("No se encontraron experiencias",
+        invertido ? "En un rango, el valor mínimo es mayor que el máximo." :
+        sinCategoria ? "Todavía no hay publicaciones en esta categoría." : "Probá modificar o quitar filtros.",
+        '<button class="btn" id="limpiar2">Limpiar filtros</button>');
+    $("#limpiar2")?.addEventListener("click", limpiar);
+  }
+  $("#panel").onsubmit = ev => ev.preventDefault();
+  $$("[data-f]").forEach(el => el.addEventListener("input", () => {
+    filtros[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value;
+    actualizar();
+  }));
+  $("#orden").onchange = ev => { filtros.orden = ev.target.value; actualizar(); };
+  $("#limpiar").onclick = limpiar;
+  actualizar();
+}
+
+/* =========================================================
+   9. VISTA: DETALLE
+   ========================================================= */
+function vistaDetalle(id){
+  const e = db.experiencias.find(x => x.id === id);
+  if(!e){ app.innerHTML = vacio("Experiencia no encontrada","Puede haber sido eliminada.",'<a class="btn" href="#/explorar">Volver a explorar</a>'); return; }
+  const d = destinoDe(e);
+  const dato = (t,v) => `<div><dt>${t}</dt><dd>${v}</dd></div>`;
+  const lista = items => mostrar(items, l => "<ul>" + l.map(i => `<li>${esc(i)}</li>`).join("") + "</ul>");
+  const bloque = (t, contenido) => `<section class="tarjeta bloque"><h2>${t}</h2>${contenido}</section>`;
+  const modo = {calculado:"Calculado sumando los gastos informados.", ingresado:"Total ingresado por el autor."};
+
+  app.innerHTML = `<p><a href="#/explorar">← Volver a los resultados</a></p>
+  ${e.demo ? '<span class="etiqueta demo">Ejemplo de demostración (datos ficticios)</span>' : ""}
+  <h1>${esc(d.nombre)}${e.titulo ? " · " + esc(e.titulo) : ""}</h1>
+  <p>${e.categorias.map(c => `<span class="etiqueta">${esc(nombreCategoria(c))}</span>`).join("")}</p>
+  <p>${esc(e.descripcion)}</p>
+  <p class="ayuda">Publicado por <strong>${mostrar(autorDe(e))}</strong> el ${fecha(e.fecha_publicacion)}</p>
+  <div class="aviso">Experiencia personal. Los costos corresponden a la fecha del viaje
+    (${mostrar(e.fecha_viaje, fecha)}) y pueden variar: no son precios actuales garantizados.</div>
+  ${bloque("El viaje", `<dl class="datos">
+    ${dato("Departamento", mostrar(d.departamento))}${dato("Ubicación", mostrar(d.ubicacion_textual))}
+    ${dato("Fecha del viaje", mostrar(e.fecha_viaje, fecha))}${dato("Duración", mostrar(e.duracion_dias, dias))}
+    ${dato("Cantidad de personas", mostrar(e.cantidad_personas))}${dato("Medio de transporte", mostrar(e.transporte))}
+    ${dato("Estado / clima del lugar", mostrar(e.estado_clima))}</dl>`)}
+  ${bloque("Gastos", `<p>Gasto total: <span class="precio">${mostrar(e.presupuesto_total, pesos)}</span><br>
+    <span class="ayuda">${modo[e.presupuesto_modo] || ""}</span></p>
+    <dl class="datos">${GASTOS.map(g => dato(g.nombre, mostrar(e.gastos[g.id], pesos))).join("")}</dl>`)}
+  ${bloque("Actividades realizadas", lista(e.actividades))}
+  ${bloque("Qué necesitaron", lista(e.elementos_necesarios))}
+  ${bloque("Qué llevaron", lista(e.elementos_llevados))}
+  ${bloque("Recomendaciones", `<p>${mostrar(e.recomendaciones)}</p>`)}
+  ${esPropia(e) ? `<a class="btn sec" href="#/editar/${e.id}">Editar</a>
+    <button class="btn peligro" data-borrar="${e.id}">Eliminar</button>` : ""}`;
+}
+
+/* =========================================================
+   10. VISTA: PUBLICAR / EDITAR (formulario con validaciones)
+   ========================================================= */
+// Convierte "15.000" o "1500,50" a número. Devuelve null si está vacío y NaN si no es válido.
+function leerImporte(texto){
+  const t = texto.trim();
+  if(!t) return null;
+  if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) return Number(t.replace(/\./g,"").replace(",","."));
+  if(/^\d+([.,]\d{1,2})?$/.test(t)) return Number(t.replace(",","."));
+  return NaN;
+}
+
+function vistaFormulario(id){
+  const editando = id !== undefined;
+  const e = editando ? db.experiencias.find(x => x.id === id) : null;
+  if(editando && !esPropia(e)){
+    app.innerHTML = vacio("Operación no permitida","Solo el autor puede editar esta experiencia.",'<a class="btn" href="#/mis">Ir a mis experiencias</a>');
+    return;
+  }
+  const d = e ? destinoDe(e) : {};
+  const v = x => esc(x ?? "");
+  const campo = (nombre, etiqueta, valor, extra="") => `<div class="campo"><label for="${nombre}">${etiqueta}</label>
+    <input id="${nombre}" name="${nombre}" value="${v(valor)}" ${extra}><span class="err" data-err="${nombre}"></span></div>`;
+  const area = (nombre, etiqueta, valor, ayuda="") => `<div class="campo"><label for="${nombre}">${etiqueta}</label>
+    <textarea id="${nombre}" name="${nombre}" maxlength="1000">${v(valor)}</textarea>
+    <span class="ayuda">${ayuda}</span><span class="err" data-err="${nombre}"></span></div>`;
+  const select = (nombre, etiqueta, opciones, valor) => `<div class="campo"><label for="${nombre}">${etiqueta}</label>
+    <select id="${nombre}" name="${nombre}"><option value="">No informado</option>
+    ${opciones.map(o => `<option ${o===valor?"selected":""}>${esc(o)}</option>`).join("")}</select><span class="err" data-err="${nombre}"></span></div>`;
+  const totalManual = e?.presupuesto_modo === "ingresado" ? e.presupuesto_total : "";
+  const importe = 'inputmode="decimal" placeholder="Ej: 15000"';
+
+  app.innerHTML = `<h1>${editando ? "Editar experiencia" : "Publicar experiencia"}</h1>
+  <p>Los campos con * son obligatorios. Lo que dejes vacío se mostrará como "No informado".</p>
+  <div class="aviso">No incluyas datos personales sensibles ni información privada de terceros.</div>
+  <form id="form" novalidate>
+    <fieldset><legend>1. Destino y viaje</legend>
+      <div class="dos">
+        ${campo("destino","Destino *",d.nombre,'list="destinos" maxlength="80"')}
+        ${select("departamento","Departamento",DEPARTAMENTOS,d.departamento)}
+        ${campo("ubicacion","Ubicación (referencia)",d.ubicacion_textual,'maxlength="120"')}
+        ${campo("titulo","Título",e?.titulo,'maxlength="80"')}
+      </div>
+      <datalist id="destinos">${db.destinos.map(x => `<option value="${esc(x.nombre)}">`).join("")}</datalist>
+      ${area("descripcion","Descripción breve *",e?.descripcion)}
+      <div class="campo"><label>Tipo de viaje * (podés elegir varios)</label><div class="opciones">
+        ${CATEGORIAS.map(c => `<label class="check"><input type="checkbox" name="categorias" value="${c.id}"
+          ${e?.categorias.includes(c.id)?"checked":""}> ${c.nombre}</label>`).join("")}</div>
+        <span class="err" data-err="categorias"></span></div>
+      ${campo("fecha_viaje","Fecha del viaje",e?.fecha_viaje,`type="date" max="${hoy()}"`)}
+    </fieldset>
+    <fieldset><legend>2. Transporte y duración</legend><div class="dos">
+      ${select("transporte","Medio de transporte",TRANSPORTES,e?.transporte)}
+      ${campo("duracion_dias","Duración (días)",e?.duracion_dias,'inputmode="numeric"')}
+      ${campo("cantidad_personas","Cantidad de personas",e?.cantidad_personas,'inputmode="numeric"')}
+      ${campo("estado_clima","Estado / clima del lugar",e?.estado_clima,'maxlength="200"')}
+    </div></fieldset>
+    <fieldset><legend>3. Gastos (en pesos, para todo el grupo)</legend><div class="dos">
+      ${GASTOS.map(g => campo("gasto_"+g.id, g.nombre, e?.gastos[g.id], importe)).join("")}
+      ${campo("total","Gasto total",totalManual,importe)}
+    </div><p class="ayuda">Si dejás el total vacío, se calcula sumando solo los gastos informados.</p>
+      <p id="previa" role="status"></p></fieldset>
+    <fieldset><legend>4. Actividades y recomendaciones</legend>
+      ${area("actividades","Actividades realizadas",e?.actividades.join("\n"),"Una por línea.")}
+      ${area("elementos_necesarios","Qué necesitaron",e?.elementos_necesarios.join("\n"),"Uno por línea.")}
+      ${area("elementos_llevados","Qué llevaron",e?.elementos_llevados.join("\n"),"Uno por línea.")}
+      ${area("recomendaciones","Recomendaciones",e?.recomendaciones)}
+    </fieldset>
+    <button class="btn">${editando ? "Guardar cambios" : "Publicar"}</button>
+    <a class="btn sec" href="#/mis">Cancelar</a>
+  </form>`;
+
+  const form = $("#form");
+  // Vista previa del total y su modalidad.
+  const previa = () => {
+    const total = leerImporte(form.elements.total.value);
+    const montos = GASTOS.map(g => leerImporte(form.elements["gasto_"+g.id].value)).filter(n => n !== null && !isNaN(n));
+    $("#previa").innerHTML = total !== null && !isNaN(total) ? `Total ingresado por vos: <strong>${pesos(total)}</strong>` :
+      montos.length ? `Total calculado: <strong>${pesos(montos.reduce((a,b)=>a+b,0))}</strong>` : "Total: " + NI;
+  };
+  form.addEventListener("input", previa); previa();
+  form.onsubmit = ev => { ev.preventDefault(); guardarExperiencia(form, e); };
+}
+
+// Valida según las reglas G.6 y guarda. Si hay errores, conserva lo escrito.
+function guardarExperiencia(form, original){
+  const val = n => form.elements[n].value.trim();
+  const errores = {};
+  const lineas = n => val(n).split("\n").map(s => s.trim()).filter(Boolean);
+  const categorias = $$('[name="categorias"]:checked', form).map(c => c.value);
+
+  if(!val("destino")) errores.destino = "Ingresá el destino.";
+  if(!val("descripcion")) errores.descripcion = "Escribí una descripción breve.";
+  if(!categorias.length) errores.categorias = "Elegí al menos un tipo de viaje.";
+
+  const campoFecha = form.elements.fecha_viaje;
+  if(campoFecha.validity.badInput) errores.fecha_viaje = "La fecha no es válida.";
+  else if(campoFecha.value && (campoFecha.value > hoy() || campoFecha.value < "1900-01-01"))
+    errores.fecha_viaje = "Ingresá una fecha real de un viaje ya realizado.";
+
+  const entero = n => {
+    if(!val(n)) return null;
+    if(!/^\d+$/.test(val(n)) || Number(val(n)) < 1) errores[n] = "Debe ser un número entero mayor que cero.";
+    return Number(val(n));
+  };
+  const duracion = entero("duracion_dias"), personas = entero("cantidad_personas");
+
+  const importe = n => {
+    const x = leerImporte(val(n));
+    if(Number.isNaN(x)) errores[n] = val(n).startsWith("-") ? "El importe no puede ser negativo." : "Ingresá solo números (ej: 15000).";
+    return x;
+  };
+  const gastos = Object.fromEntries(GASTOS.map(g => [g.id, importe("gasto_"+g.id)]));
+  const manual = importe("total");
+
+  const existente = db.destinos.find(d => normalizar(d.nombre) === normalizar(val("destino")));
+  if(existente?.departamento && val("departamento") && val("departamento") !== existente.departamento)
+    errores.departamento = "Este destino ya está registrado en " + existente.departamento + ".";
+  const suma = Object.values(gastos).filter(n => n > 0).reduce((a,b) => a+b, 0);
+  if(manual !== null && !errores.total && manual < suma)
+    errores.total = "El total no puede ser menor que la suma de los gastos (" + pesos(suma) + ").";
+
+  // Mostrar errores junto a cada campo.
+  $$("[data-err]", form).forEach(s => s.textContent = errores[s.dataset.err] || "");
+  $$("[name]", form).forEach(c => c.setAttribute("aria-invalid", !!errores[c.name]));
+  const primero = Object.keys(errores)[0];
+  if(primero){
+    $(`[name="${primero}"]`, form).focus();
+    return avisar("No se guardó: revisá los campos marcados.", true);
+  }
+
+  // Reutiliza el destino si ya existe; si no, lo crea.
+  let destino = db.destinos.find(d => normalizar(d.nombre) === normalizar(val("destino")));
+  if(!destino){
+    destino = {id:nuevoId("d"), nombre:val("destino"), departamento:null, descripcion:null, ubicacion_textual:null};
+    db.destinos.push(destino);
+  }
+  // Solo completa datos vacíos: no pisa lo que cargó otra persona.
+  destino.departamento ||= val("departamento") || null;
+  destino.ubicacion_textual ||= val("ubicacion") || null;
+
+  const informados = Object.values(gastos).filter(n => n !== null);
+  const total = manual !== null ? manual : informados.length ? informados.reduce((a,b)=>a+b,0) : null;
+
+  if(original && !esPropia(original)) return avisar("No tenés permiso para editar.", true);
+  const exp = {
+    id: original?.id || nuevoId("e"), usuario_id: original?.usuario_id || usuarioActual().id,
+    destino_id: destino.id, titulo: val("titulo") || null, descripcion: val("descripcion"),
+    fecha_viaje: val("fecha_viaje") || null, duracion_dias: duracion, cantidad_personas: personas,
+    transporte: val("transporte") || null, categorias, gastos, presupuesto_total: total,
+    presupuesto_modo: manual !== null ? "ingresado" : total !== null ? "calculado" : null,
+    estado_clima: val("estado_clima") || null, actividades: lineas("actividades"),
+    elementos_necesarios: lineas("elementos_necesarios"), elementos_llevados: lineas("elementos_llevados"),
+    recomendaciones: val("recomendaciones") || null,
+    fecha_publicacion: original?.fecha_publicacion || hoy(), demo: original?.demo ?? false
+  };
+  const i = db.experiencias.findIndex(x => x.id === exp.id);
+  if(i >= 0) db.experiencias[i] = exp; else db.experiencias.push(exp);
+  const ok = guardar();
+  location.hash = "#/detalle/" + exp.id;
+  if(ok) avisar(original ? "Cambios guardados." : "¡Experiencia publicada!");
+}
+
+/* =========================================================
+   11. VISTA: MIS EXPERIENCIAS
+   ========================================================= */
+function vistaMis(){
+  const mias = db.experiencias.filter(esPropia);
+  app.innerHTML = `<h1>Mis experiencias</h1>` + (mias.length
+    ? `<div class="grilla">${mias.map(e => tarjeta(e, true)).join("")}</div>`
+    : vacio("Todavía no publicaste experiencias","Compartí tu primera escapada.",'<a class="btn" href="#/publicar">Publicar experiencia</a>'));
+}
+
+/* =========================================================
+   12. INICIO DE LA APLICACIÓN
+   ========================================================= */
+app.addEventListener("click", ev => {
+  const boton = ev.target.closest("[data-borrar]");
+  if(boton) eliminarExperiencia(boton.dataset.borrar);
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
